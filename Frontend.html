@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home 3D - Multi-Sensor Intelligence System</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Modern UI Panel */
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 4px solid #00ffff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            max-width: 320px;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+        
+        #info-panel h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00ffff, #aaffaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        #info-panel p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #ccddee;
+        }
+        
+        #sensor-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(20, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .sensor-group {
+            margin-bottom: 25px;
+        }
+        
+        .group-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 5px;
+        }
+        
+        .sensor-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .sensor-item.active {
+            background: rgba(0, 255, 255, 0.1);
+            border-left-color: #00ffff;
+        }
+        
+        .sensor-item.warning {
+            background: rgba(255, 170, 0, 0.1);
+            border-left-color: #ffaa00;
+        }
+        
+        .sensor-item.danger {
+            background: rgba(255, 68, 68, 0.1);
+            border-left-color: #ff4444;
+        }
+        
+        .sensor-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        
+        .sensor-info {
+            flex: 1;
+        }
+        
+        .sensor-name {
+            font-size: 13px;
+            color: #aaccff;
+            margin-bottom: 2px;
+        }
+        
+        .sensor-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .sensor-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        .status-active {
+            background: #00ffff;
+            box-shadow: 0 0 15px #00ffff;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status-warning {
+            background: #ffaa00;
+            box-shadow: 0 0 15px #ffaa00;
+        }
+        
+        .status-danger {
+            background: #ff4444;
+            box-shadow: 0 0 15px #ff4444;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        #notification-area {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            border-left: 4px solid #00ffff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        #control-panel {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 150;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            max-width: 500px;
+        }
+        
+        .control-btn {
+            background: rgba(20, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .control-btn:hover {
+            border-color: #00ffff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,255,255,0.2);
+        }
+        
+        .control-btn.active {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+        }
+        
+        #time-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: #00ffff;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+        
+        .energy-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin: 5px 0 10px 0;
+            overflow: hidden;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #aaffaa);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="time-display">21:45:32 • SMART HOME ACTIVE</div>
+
+    <div id="info-panel">
+        <h1>🏠 SMART HOME AI</h1>
+        <p>Multi-Sensor Intelligence • Real-Time Monitoring • Automated Response</p>
+        <p style="font-size: 12px; opacity: 0.7;">PIR • Smoke • Seismic • Water • Motion • Sound Recognition</p>
+    </div>
+
+    <div id="sensor-panel">
+        <div class="sensor-group">
+            <div class="group-title">🔍 SENSOR STATUS</div>
+            <div id="sensors-container"></div>
+        </div>
+        
+        <div class="sensor-group">
+            <div class="group-title">⚡ ENERGY GENERATION</div>
+            <div style="margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Solar Power</span>
+                    <span id="solar-value" style="color: #00ffff;">1.2 kW</span>
+                </div>
+                <div class="energy-bar"><div id="solar-bar" class="energy-fill" style="width: 60%"></div></div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                    <span>Wind Power</span>
+                    <span id="wind-value" style="color: #00ffff;">0.8 kW</span>
+                </div>
+                <div class="energy-bar"><div id="wind-bar" class="energy-fill" style="width: 40%"></div></div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                    <span>Seismic Storage</span>
+                    <span id="seismic-value" style="color: #00ffff;">2.4 kWh</span>
+                </div>
+                <div class="energy-bar"><div id="seismic-bar" class="energy-fill" style="width: 24%"></div></div>
+            </div>
+        </div>
+        
+        <div class="sensor-group">
+            <div class="group-title">🎵 AI SOUND RECOGNITION</div>
+            <div id="sound-container"></div>
+        </div>
+    </div>
+
+    <div id="notification-area">
+        <span id="notification-icon">🔔</span>
+        <span id="notification-text">System Ready</span>
+    </div>
+
+    <div id="control-panel">
+        <button class="control-btn" onclick="toggleFire()" id="btn-fire">🔥 Fire</button>
+        <button class="control-btn" onclick="toggleIntruder()" id="btn-intruder">👤 Intruder</button>
+        <button class="control-btn" onclick="toggleBaby()" id="btn-baby">👶 Baby</button>
+        <button class="control-btn" onclick="toggleWater()" id="btn-water">💧 Flood</button>
+        <button class="control-btn" onclick="toggleWind()" id="btn-wind">💨 Wind</button>
+        <button class="control-btn" onclick="toggleEarthquake()" id="btn-quake">🌋 Quake</button>
+    </div>
+
+    <!-- Import Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <script>
+        // --- Scene Setup ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x111122);
+        
+        // Add fog for depth
+        scene.fog = new THREE.Fog(0x111122, 20, 60);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(25, 12, 35);
+        camera.lookAt(0, 2, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        // Controls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2.2;
+        controls.minDistance = 15;
+        controls.maxDistance = 80;
+        controls.target.set(0, 2, 0);
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+
+        // --- Lighting ---
+        // Ambient light
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+
+        // Main directional light (sun)
+        const sunLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+        sunLight.position.set(30, 30, 20);
+        sunLight.castShadow = true;
+        sunLight.receiveShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 60;
+        sunLight.shadow.camera.left = -20;
+        sunLight.shadow.camera.right = 20;
+        sunLight.shadow.camera.top = 20;
+        sunLight.shadow.camera.bottom = -20;
+        scene.add(sunLight);
+
+        // Fill light
+        const fillLight = new THREE.PointLight(0x4466ff, 0.5);
+        fillLight.position.set(-15, 10, 20);
+        scene.add(fillLight);
+
+        // Back light
+        const backLight = new THREE.PointLight(0xffaa66, 0.3);
+        backLight.position.set(0, 5, -30);
+        scene.add(backLight);
+
+        // --- Ground ---
+        const groundGeometry = new THREE.CircleGeometry(60, 32);
+        const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.8 });
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.1;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Grid helper
+        const gridHelper = new THREE.GridHelper(80, 20, 0x44aaff, 0x224466);
+        gridHelper.position.y = 0;
+        scene.add(gridHelper);
+
+        // --- Create House ---
+        const houseGroup = new THREE.Group();
+
+        // Foundation
+        const foundationGeo = new THREE.BoxGeometry(16, 0.4, 14);
+        const foundationMat = new THREE.MeshStandardMaterial({ color: 0x445566, roughness: 0.7 });
+        const foundation = new THREE.Mesh(foundationGeo, foundationMat);
+        foundation.position.y = 0.2;
+        foundation.receiveShadow = true;
+        foundation.castShadow = true;
+        houseGroup.add(foundation);
+
+        // Walls (glass)
+        const glassMaterial = new THREE.MeshStandardMaterial({ color: 0xaaddff, transparent: true, opacity: 0.3 });
+        
+        // Front wall
+        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 0.3), glassMaterial);
+        frontWall.position.set(0, 2.7, 7);
+        frontWall.castShadow = true;
+        frontWall.receiveShadow = true;
+        houseGroup.add(frontWall);
+
+        // Back wall
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 0.3), glassMaterial);
+        backWall.position.set(0, 2.7, -7);
+        backWall.castShadow = true;
+        backWall.receiveShadow = true;
+        houseGroup.add(backWall);
+
+        // Left wall
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 14), glassMaterial);
+        leftWall.position.set(-8, 2.7, 0);
+        leftWall.castShadow = true;
+        leftWall.receiveShadow = true;
+        houseGroup.add(leftWall);
+
+        // Right wall
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 14), glassMaterial);
+        rightWall.position.set(8, 2.7, 0);
+        rightWall.castShadow = true;
+        rightWall.receiveShadow = true;
+        houseGroup.add(rightWall);
+
+        // Roof
+        const roofGeo = new THREE.ConeGeometry(9, 2.5, 4);
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0xcc6644 });
+        const roof = new THREE.Mesh(roofGeo, roofMat);
+        roof.position.y = 5.5;
+        roof.rotation.y = Math.PI/4;
+        roof.castShadow = true;
+        roof.receiveShadow = true;
+        houseGroup.add(roof);
+
+        // Door
+        const doorGeo = new THREE.BoxGeometry(2.2, 3.2, 0.4);
+        const doorMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b });
+        const door = new THREE.Mesh(doorGeo, doorMat);
+        door.position.set(0, 1.6, 7.15);
+        door.castShadow = true;
+        door.receiveShadow = true;
+        houseGroup.add(door);
+
+        // Windows
+        const windowMat = new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x112244 });
+        for (let i = -4; i <= 4; i+=4) {
+            const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 0.2), windowMat);
+            windowMesh.position.set(i, 2.5, 7.15);
+            windowMesh.castShadow = true;
+            houseGroup.add(windowMesh);
+        }
+
+        scene.add(houseGroup);
+
+        // --- Create Trees ---
+        function createTree(x, z, size = 1) {
+            const group = new THREE.Group();
+            
+            const trunkGeo = new THREE.CylinderGeometry(0.4 * size, 0.6 * size, 2 * size);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 1 * size;
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            group.add(trunk);
+            
+            const foliageGeo = new THREE.ConeGeometry(1 * size, 1.5 * size, 8);
+            const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2E8B57 });
+            const foliage = new THREE.Mesh(foliageGeo, foliageMat);
+            foliage.position.y = 2 * size + 0.5 * size;
+            foliage.castShadow = true;
+            foliage.receiveShadow = true;
+            group.add(foliage);
+            
+            group.position.set(x, 0, z);
+            return group;
+        }
+
+        scene.add(createTree(-12, -10, 1.2));
+        scene.add(createTree(14, -8, 1.5));
+        scene.add(createTree(-15, 8, 1.3));
+        scene.add(createTree(13, 12, 1.4));
+        scene.add(createTree(-10, 18, 1.1));
+        scene.add(createTree(8, -15, 1.2));
+
+        // --- PIR Sensors (Yellow) ---
+        const pirPositions = [[-6, 4, 5], [6, 4, 5], [-6, 4, -5], [6, 4, -5]];
+        pirPositions.forEach(pos => {
+            const sensorGroup = new THREE.Group();
+            
+            const baseGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+            const base = new THREE.Mesh(baseGeo, baseMat);
+            base.position.y = 0.15;
+            sensorGroup.add(base);
+            
+            const domeGeo = new THREE.SphereGeometry(0.3, 16, 8);
+            const domeMat = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0x442200 });
+            const dome = new THREE.Mesh(domeGeo, domeMat);
+            dome.position.y = 0.4;
+            sensorGroup.add(dome);
+            
+            sensorGroup.position.set(pos[0], pos[1], pos[2]);
+            scene.add(sensorGroup);
+        });
+
+        // --- Smoke Sensors (White) ---
+        const smokePositions = [[-3, 7, 3], [3, 7, -2]];
+        smokePositions.forEach(pos => {
+            const sensorGeo = new THREE.BoxGeometry(0.6, 0.2, 0.6);
+            const sensorMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            const sensor = new THREE.Mesh(sensorGeo, sensorMat);
+            sensor.position.set(pos[0], pos[1], pos[2]);
+            sensor.castShadow = true;
+            scene.add(sensor);
+        });
+
+        // --- Seismic Sensor (Purple) ---
+        const seismicGroup = new THREE.Group();
+        const seismicBaseGeo = new THREE.BoxGeometry(1.5, 0.2, 1.5);
+        const seismicBaseMat = new THREE.MeshStandardMaterial({ color: 0xaa66aa, emissive: 0x331133 });
+        const seismicBase = new THREE.Mesh(seismicBaseGeo, seismicBaseMat);
+        seismicBase.position.y = 0.1;
+        seismicBase.receiveShadow = true;
+        seismicGroup.add(seismicBase);
+        
+        const seismicSensorGeo = new THREE.SphereGeometry(0.4);
+        const seismicSensorMat = new THREE.MeshStandardMaterial({ color: 0xff88ff, emissive: 0x440044 });
+        const seismicSensor = new THREE.Mesh(seismicSensorGeo, seismicSensorMat);
+        seismicSensor.position.y = 0.5;
+        seismicSensor.castShadow = true;
+        seismicGroup.add(seismicSensor);
+        
+        seismicGroup.position.set(4, 0, 5);
+        scene.add(seismicGroup);
+
+        // --- Energy Storage ---
+        const storageGeo = new THREE.CylinderGeometry(1.2, 1.2, 2);
+        const storageMat = new THREE.MeshStandardMaterial({ color: 0x66aaff, emissive: 0x112244 });
+        const storage = new THREE.Mesh(storageGeo, storageMat);
+        storage.position.set(4, 1, 5);
+        storage.castShadow = true;
+        storage.receiveShadow = true;
+        scene.add(storage);
+
+        // --- Water Sensor ---
+        const waterGroup = new THREE.Group();
+        const waterBaseGeo = new THREE.CylinderGeometry(1, 1, 0.2);
+        const waterBaseMat = new THREE.MeshStandardMaterial({ color: 0x3399ff });
+        const waterBase = new THREE.Mesh(waterBaseGeo, waterBaseMat);
+        waterBase.position.y = 0.1;
+        waterGroup.add(waterBase);
+        
+        const waterPoleGeo = new THREE.CylinderGeometry(0.1, 0.1, 2);
+        const waterPoleMat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+        const waterPole = new THREE.Mesh(waterPoleGeo, waterPoleMat);
+        waterPole.position.y = 1.1;
+        waterGroup.add(waterPole);
+        
+        const waterSensorGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+        const waterSensorMat = new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0x330000 });
+        const waterSensor = new THREE.Mesh(waterSensorGeo, waterSensorMat);
+        waterSensor.position.y = 2.2;
+        waterGroup.add(waterSensor);
+        
+        waterGroup.position.set(-8, 0, -12);
+        scene.add(waterGroup);
+
+        // --- Water Surface ---
+        const waterSurfaceGeo = new THREE.CylinderGeometry(4, 4, 0.1, 32);
+        const waterSurfaceMat = new THREE.MeshStandardMaterial({ color: 0x3399ff, transparent: true, opacity: 0.6 });
+        const waterSurface = new THREE.Mesh(waterSurfaceGeo, waterSurfaceMat);
+        waterSurface.position.set(-8, 0.1, -12);
+        waterSurface.receiveShadow = true;
+        scene.add(waterSurface);
+
+        // --- Windmills ---
+        function createWindmill(x, z) {
+            const group = new THREE.Group();
+            
+            // Tower
+            const towerGeo = new THREE.CylinderGeometry(0.6, 0.8, 6);
+            const towerMat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+            const tower = new THREE.Mesh(towerGeo, towerMat);
+            tower.position.y = 3;
+            tower.castShadow = true;
+            tower.receiveShadow = true;
+            group.add(tower);
+            
+            // Nacelle
+            const nacelleGeo = new THREE.BoxGeometry(1.5, 0.6, 0.8);
+            const nacelleMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee });
+            const nacelle = new THREE.Mesh(nacelleGeo, nacelleMat);
+            nacelle.position.y = 6;
+            nacelle.position.z = 0.3;
+            nacelle.castShadow = true;
+            group.add(nacelle);
+            
+            // Blades (will rotate)
+            const bladeGroup = new THREE.Group();
+            const bladeGeo = new THREE.BoxGeometry(0.2, 2, 0.4);
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            
+            for (let i = 0; i < 3; i++) {
+                const blade = new THREE.Mesh(bladeGeo, bladeMat);
+                blade.rotation.z = (i * Math.PI * 2/3);
+                blade.position.y = 1;
+                blade.castShadow = true;
+                bladeGroup.add(blade);
+            }
+            
+            bladeGroup.position.y = 6;
+            bladeGroup.position.z = 1;
+            group.add(bladeGroup);
+            
+            group.position.set(x, 0, z);
+            return { group, blades: bladeGroup };
+        }
+
+        const windmill1 = createWindmill(18, 12);
+        const windmill2 = createWindmill(20, -10);
+        scene.add(windmill1.group);
+        scene.add(windmill2.group);
+
+        // --- Solar Panels ---
+        function createSolarPanel(x, z) {
+            const group = new THREE.Group();
+            const panelGeo = new THREE.BoxGeometry(2, 0.1, 1.5);
+            const panelMat = new THREE.MeshStandardMaterial({ color: 0x3366cc, emissive: 0x112233 });
+            
+            for (let i = 0; i < 3; i++) {
+                const panel = new THREE.Mesh(panelGeo, panelMat);
+                panel.position.set((i - 1) * 2.2, 0.5, 0);
+                panel.rotation.x = -0.2;
+                panel.castShadow = true;
+                panel.receiveShadow = true;
+                group.add(panel);
+            }
+            
+            group.position.set(x, 0, z);
+            return group;
+        }
+
+        scene.add(createSolarPanel(5, 10));
+        scene.add(createSolarPanel(8, 10));
+        scene.add(createSolarPanel(5, 7));
+
+        // --- Drone ---
+        const droneGroup = new THREE.Group();
+        
+        // Body
+        const bodyGeo = new THREE.BoxGeometry(1, 0.3, 1);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0x330000 });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.castShadow = true;
+        droneGroup.add(body);
+        
+        // Arms and propellers
+        for (let i = 0; i < 4; i++) {
+            const angle = (i * Math.PI/2);
+            const armGeo = new THREE.BoxGeometry(0.1, 0.1, 1.2);
+            const arm = new THREE.Mesh(armGeo, new THREE.MeshStandardMaterial({ color: 0xcccccc }));
+            arm.rotation.y = angle;
+            arm.position.set(0, 0.1, 0);
+            droneGroup.add(arm);
+            
+            const propellerGeo = new THREE.BoxGeometry(0.6, 0.1, 0.2);
+            const propeller = new THREE.Mesh(propellerGeo, new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
+            propeller.position.set(Math.sin(angle) * 0.7, 0.2, Math.cos(angle) * 0.7);
+            droneGroup.add(propeller);
+        }
+        
+        droneGroup.position.set(0, 8, 0);
+        scene.add(droneGroup);
+
+        // --- Baby Room Indicator ---
+        const babyLight = new THREE.PointLight(0xffaaff, 0.5, 5);
+        babyLight.position.set(-4, 3, 3);
+        scene.add(babyLight);
+        
+        const babyCubeGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+        const babyCubeMat = new THREE.MeshStandardMaterial({ color: 0xffaaff, emissive: 0x331122 });
+        const babyCube = new THREE.Mesh(babyCubeGeo, babyCubeMat);
+        babyCube.position.set(-4, 2, 3);
+        babyCube.castShadow = true;
+        scene.add(babyCube);
+
+        // --- Intruder ---
+        const intruderGroup = new THREE.Group();
+        
+        // Body
+        const intruderBodyGeo = new THREE.SphereGeometry(0.6);
+        const intruderBodyMat = new THREE.MeshStandardMaterial({ color: 0xaa8866 });
+        const intruderBody = new THREE.Mesh(intruderBodyGeo, intruderBodyMat);
+        intruderBody.position.y = 0.6;
+        intruderBody.castShadow = true;
+        intruderGroup.add(intruderBody);
+        
+        // Head
+        const intruderHeadGeo = new THREE.SphereGeometry(0.4);
+        const intruderHead = new THREE.Mesh(intruderHeadGeo, intruderBodyMat);
+        intruderHead.position.set(0.6, 1.0, 0);
+        intruderHead.castShadow = true;
+        intruderGroup.add(intruderHead);
+        
+        intruderGroup.position.set(-15, 0, 15);
+        intruderGroup.visible = false;
+        scene.add(intruderGroup);
+
+        // --- Fire Effect ---
+        const fireGroup = new THREE.Group();
+        const fireParticles = [];
+        
+        for (let i = 0; i < 20; i++) {
+            const particleGeo = new THREE.SphereGeometry(0.1 + Math.random() * 0.2);
+            const particleMat = new THREE.MeshStandardMaterial({ 
+                color: new THREE.Color().setHSL(0.05 + Math.random()*0.1, 1, 0.5),
+                emissive: 0x442200
+            });
+            const particle = new THREE.Mesh(particleGeo, particleMat);
+            particle.position.set(
+                (Math.random() - 0.5) * 1.5,
+                Math.random() * 2,
+                (Math.random() - 0.5) * 1.5
+            );
+            particle.castShadow = true;
+            fireGroup.add(particle);
+            fireParticles.push(particle);
+        }
+        
+        const fireLight = new THREE.PointLight(0xff5500, 1, 5);
+        fireLight.position.set(0, 1, 0);
+        fireGroup.add(fireLight);
+        
+        fireGroup.position.set(6, 0.5, 6);
+        fireGroup.visible = false;
+        scene.add(fireGroup);
+
+        // --- CCTV Cameras ---
+        const camPositions = [[-6, 5, 5], [6, 5, 5], [-6, 5, -5], [6, 5, -5]];
+        camPositions.forEach(pos => {
+            const camGroup = new THREE.Group();
+            
+            const baseGeo = new THREE.BoxGeometry(0.3, 0.3, 0.3);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+            const base = new THREE.Mesh(baseGeo, baseMat);
+            base.position.y = 0.15;
+            camGroup.add(base);
+            
+            const bodyGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.4);
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x444444 });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.position.y = 0.4;
+            body.rotation.x = Math.PI/2;
+            camGroup.add(body);
+            
+            const lensGeo = new THREE.SphereGeometry(0.1);
+            const lensMat = new THREE.MeshStandardMaterial({ color: 0x88aaff, emissive: 0x112244 });
+            const lens = new THREE.Mesh(lensGeo, lensMat);
+            lens.position.set(0.2, 0.4, 0);
+            camGroup.add(lens);
+            
+            camGroup.position.set(pos[0], pos[1], pos[2]);
+            scene.add(camGroup);
+        });
+
+        // --- State Management ---
+        const state = {
+            fire: false,
+            intruder: false,
+            babyCry: false,
+            waterRise: false,
+            wind: true,
+            earthquake: false
+        };
+
+        // --- UI Update Function ---
+        function updateUI() {
+            // Update sensors
+            const sensors = [
+                { name: 'PIR Motion', value: state.intruder ? 'Motion Detected' : 'Standby', status: state.intruder ? 'warning' : 'normal', icon: '🚶' },
+                { name: 'Smoke Detector', value: state.fire ? 'FIRE DETECTED' : 'Clear', status: state.fire ? 'danger' : 'normal', icon: '🔥' },
+                { name: 'Seismic Sensor', value: state.earthquake ? 'Earthquake!' : 'Stable', status: state.earthquake ? 'warning' : 'normal', icon: '🌋' },
+                { name: 'Water Level', value: state.waterRise ? '>50m CRITICAL' : 'Normal (2.3m)', status: state.waterRise ? 'danger' : 'normal', icon: '💧' },
+                { name: 'Baby Cry', value: state.babyCry ? 'CRYING' : 'Quiet', status: state.babyCry ? 'warning' : 'normal', icon: '👶' },
+                { name: 'CCTV AI', value: state.intruder ? 'Intruder Alert' : 'Monitoring', status: state.intruder ? 'warning' : 'normal', icon: '📹' }
+            ];
+            
+            let sensorsHtml = '';
+            sensors.forEach(s => {
+                sensorsHtml += `
+                    <div class="sensor-item ${s.status !== 'normal' ? s.status : ''}">
+                        <div class="sensor-icon">${s.icon}</div>
+                        <div class="sensor-info">
+                            <div class="sensor-name">${s.name}</div>
+                            <div class="sensor-value">${s.value}</div>
+                        </div>
+                        <div class="sensor-status status-${s.status}"></div>
+                    </div>
+                `;
+            });
+            document.getElementById('sensors-container').innerHTML = sensorsHtml;
+
+            // Update sound recognition
+            const sounds = [
+                { name: 'Baby Cry', active: state.babyCry, conf: 0.96 },
+                { name: 'Fire Alarm', active: state.fire, conf: 0.98 },
+                { name: 'Dog Bark', active: state.intruder, conf: 0.87 },
+                { name: 'Doorbell', active: false, conf: 0 },
+                { name: 'Water Tap', active: state.waterRise, conf: 0.79 },
+                { name: 'Car Horn', active: false, conf: 0 }
+            ];
+            
+            let soundsHtml = '';
+            sounds.forEach(s => {
+                soundsHtml += `
+                    <div style="display: flex; justify-content: space-between; padding: 8px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 5px;">
+                        <span>${s.name}</span>
+                        <span style="color: ${s.active ? '#00ffff' : '#666'}">
+                            ${s.active ? `🔊 ${s.conf*100}%` : '⚫ Idle'}
+                        </span>
+                    </div>
+                `;
+            });
+            document.getElementById('sound-container').innerHTML = soundsHtml;
+
+            // Update energy values
+            const solarPower = state.fire ? 0 : 1200;
+            const windPower = state.wind ? 800 : 0;
+            const seismicStorage = state.earthquake ? 4.2 : 2.4;
+            
+            document.getElementById('solar-value').innerHTML = solarPower + ' W';
+            document.getElementById('wind-value').innerHTML = windPower + ' W';
+            document.getElementById('seismic-value').innerHTML = seismicStorage.toFixed(1) + ' kWh';
+            
+            document.getElementById('solar-bar').style.width = (solarPower / 2000 * 100) + '%';
+            document.getElementById('wind-bar').style.width = (windPower / 2000 * 100) + '%';
+            document.getElementById('seismic-bar').style.width = (seismicStorage / 10 * 100) + '%';
+
+            // Update notification
+            const notification = document.getElementById('notification-area');
+            const notificationText = document.getElementById('notification-text');
+            const notificationIcon = document.getElementById('notification-icon');
+            
+            if (state.fire) {
+                notification.style.display = 'flex';
+                notificationText.innerHTML = 'FIRE DETECTED - Deploying Drone Extinguisher!';
+                notificationIcon.innerHTML = '🔥';
+                notification.style.borderLeftColor = '#ff4444';
+            } else if (state.intruder) {
+                notification.style.display = 'flex';
+                notificationText.innerHTML = 'INTRUDER ALERT - Activating Deterrents!';
+                notificationIcon.innerHTML = '👤';
+                notification.style.borderLeftColor = '#ffaa00';
+            } else if (state.babyCry) {
+                notification.style.display = 'flex';
+                notificationText.innerHTML = 'BABY CRYING - Parents Notified • Music Playing';
+                notificationIcon.innerHTML = '👶';
+                notification.style.borderLeftColor = '#ffaaff';
+            } else if (state.waterRise) {
+                notification.style.display = 'flex';
+                notificationText.innerHTML = 'FLOOD WARNING - Hydraulics Activated!';
+                notificationIcon.innerHTML = '💧';
+                notification.style.borderLeftColor = '#3399ff';
+            } else if (state.earthquake) {
+                notification.style.display = 'flex';
+                notificationText.innerHTML = 'EARTHQUAKE DETECTED - Storing Energy!';
+                notificationIcon.innerHTML = '🌋';
+                notification.style.borderLeftColor = '#aa66aa';
+            } else {
+                notification.style.display = 'none';
+            }
+
+            // Update button states
+            document.getElementById('btn-fire').classList.toggle('active', state.fire);
+            document.getElementById('btn-intruder').classList.toggle('active', state.intruder);
+            document.getElementById('btn-baby').classList.toggle('active', state.babyCry);
+            document.getElementById('btn-water').classList.toggle('active', state.waterRise);
+            document.getElementById('btn-wind').classList.toggle('active', state.wind);
+            document.getElementById('btn-quake').classList.toggle('active', state.earthquake);
+        }
+
+        // --- Control Functions ---
+        window.toggleFire = function() {
+            state.fire = !state.fire;
+            fireGroup.visible = state.fire;
+            droneGroup.visible = state.fire;
+            updateUI();
+        };
+        
+        window.toggleIntruder = function() {
+            state.intruder = !state.intruder;
+            intruderGroup.visible = state.intruder;
+            updateUI();
+        };
+        
+        window.toggleBaby = function() {
+            state.babyCry = !state.babyCry;
+            updateUI();
+        };
+        
+        window.toggleWater = function() {
+            state.waterRise = !state.waterRise;
+            updateUI();
+        };
+        
+        window.toggleWind = function() {
+            state.wind = !state.wind;
+            updateUI();
+        };
+        
+        window.toggleEarthquake = function() {
+            state.earthquake = !state.earthquake;
+            updateUI();
+        };
+
+        // --- Time Update ---
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('time-display').innerHTML = timeStr + ' • SMART HOME ACTIVE';
+        }
+        setInterval(updateTime, 1000);
+
+        // --- Animation Loop ---
+        let time = 0;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            time += 0.01;
+
+            // Auto-rotate camera
+            controls.update();
+
+            // Animate windmills
+            if (state.wind) {
+                windmill1.blades.rotation.x += 0.03;
+                windmill2.blades.rotation.x += 0.03;
+            }
+
+            // Animate drone when fire detected
+            if (state.fire) {
+                droneGroup.position.x = 6 + Math.sin(time * 3) * 2;
+                droneGroup.position.y = 8 + Math.sin(time * 5) * 0.5;
+                droneGroup.position.z = 6 + Math.cos(time * 2) * 2;
+                droneGroup.rotation.y += 0.02;
+                
+                // Animate fire
+                fireParticles.forEach((particle, i) => {
+                    particle.position.y += 0.02;
+                    if (particle.position.y > 2) {
+                        particle.position.y = 0;
+                        particle.position.x = (Math.random() - 0.5) * 1.5;
+                        particle.position.z = (Math.random() - 0.5) * 1.5;
+                    }
+                });
+            }
+
+            // Animate intruder
+            if (state.intruder) {
+                intruderGroup.position.x = -15 + Math.sin(time) * 10;
+                intruderGroup.position.z = 15 + Math.cos(time * 0.8) * 8;
+                intruderGroup.rotation.y = Math.sin(time) * 0.5;
+            }
+
+            // Animate baby room
+            if (state.babyCry) {
+                babyLight.intensity = 0.5 + Math.sin(time * 10) * 0.3;
+            }
+
+            // Animate water
+            if (state.waterRise) {
+                waterSurface.position.y = 0.1 + Math.sin(time) * 0.1;
+                waterGroup.position.y = Math.sin(time) * 0.1;
+            }
+
+            // Earthquake effect
+            if (state.earthquake) {
+                seismicGroup.position.x = 4 + Math.sin(time * 20) * 0.05;
+                seismicGroup.position.z = 5 + Math.cos(time * 15) * 0.05;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- Resize Handler ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initial UI update
+        updateUI();
+        updateTime();
+    </script>
+</body>
+</html>
