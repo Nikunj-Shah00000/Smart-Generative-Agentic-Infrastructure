@@ -1,0 +1,100 @@
+AI-Smart-Home-MultiSensor-System
+│
+├── README.md
+├── requirements.txt
+├── config
+│   └── system_config.yaml
+│
+├── hardware
+│   ├── arduino_controller
+│   │   └── smart_home_controller.ino
+│   │
+│   └── sensors
+│       ├── pir_sensor.ino
+│       ├── smoke_sensor.ino
+│       ├── seismic_sensor.ino
+│       └── water_level_sensor.ino
+│
+├── ai_models
+│   ├── yolo_intruder_detection.py
+│   ├── sound_recognition_cnn.py
+│   └── fire_detection.py
+│
+├── automation
+│   ├── drone_fire_control.py
+│   ├── hydraulic_control.py
+│   ├── renewable_energy_control.py
+│   └── baby_monitor.py
+│
+├── vision
+│   └── camera_stream.py
+│
+├── audio
+│   └── microphone_stream.py
+│
+├── notifications
+│   ├── smartwatch_alert.py
+│   └── intercom_system.py
+│
+└── main_controller.py
+
+
+requirements
+Python libraries:
+opencv-python
+numpy
+tensorflow
+torch
+ultralytics
+pyaudio
+scipy
+flask
+requests
+
+
+Arduino Smart Home Controller
+hardware/arduino_controller/smart_home_controller.ino
+
+Example Arduino code:
+#define PIR_SENSOR 7
+#define SMOKE_SENSOR A0
+#define WATER_SENSOR A1
+#define SEISMIC_SENSOR A2
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(PIR_SENSOR, INPUT);
+
+}
+
+void loop() {
+
+  int pir = digitalRead(PIR_SENSOR);
+  int smoke = analogRead(SMOKE_SENSOR);
+  int water = analogRead(WATER_SENSOR);
+  int seismic = analogRead(SEISMIC_SENSOR);
+
+  Serial.print("PIR:");
+  Serial.print(pir);
+  Serial.print(",");
+
+  Serial.print("SMOKE:");
+  Serial.print(smoke);
+  Serial.print(",");
+
+  Serial.print("WATER:");
+  Serial.print(water);
+  Serial.print(",");
+
+  Serial.print("SEISMIC:");
+  Serial.println(seismic);
+
+  delay(1000);
+}
+
+
+
+
+4️⃣ Python Main Controller (Attached)
